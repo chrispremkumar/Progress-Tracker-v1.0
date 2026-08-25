@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Banking Exam Tracker 2026</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+  <!-- =========================
+       LOADING SCREEN
+  ========================== -->
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loader"></div>
+    <p>Loading Banking Exam Tracker...</p>
+  </div>
+
+
+  <!-- =========================
+       AUTH SCREEN
+  ========================== -->
+
+  <div id="authScreen" class="auth-screen">
+
+    <div class="auth-card">
+
+      <h1>🏦 Banking Exam Tracker</h1>
+
+      <p class="auth-subtitle">
+        Track your preparation and access it from any device.
+      </p>
+
+
+      <!-- AUTH MESSAGE -->
+
+      <div id="authMessage" class="message hidden"></div>
+
+
+      <!-- LOGIN -->
+
+      <div id="loginBox">
+
+        <h2>Login</h2>
+
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="Email address"
+        >
+
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Password"
+        >
+
+        <button
+          class="btn btn-primary full-btn"
+          onclick="loginUser()"
+        >
+          Login
+        </button>
+
+        <p class="auth-switch">
+          Don't have an account?
+          <button onclick="showSignup()">
+            Sign Up
+          </button>
+        </p>
+
+      </div>
+
+
+      <!-- SIGNUP -->
+
+      <div id="signupBox" class="hidden">
+
+        <h2>Create Account</h2>
+
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="Email address"
+        >
+
+        <input
+          type="password"
+          id="signupPassword"
+          placeholder="Password"
+        >
+
+        <input
+          type="password"
+          id="signupConfirmPassword"
+          placeholder="Confirm password"
+        >
+
+        <button
+          class="btn btn-primary full-btn"
+          onclick="signupUser()"
+        >
+          Create Account
+        </button>
+
+        <p class="auth-switch">
+          Already have an account?
+          <button onclick="showLogin()">
+            Login
+          </button>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       APP
+  ========================== -->
+
+  <div id="app" class="hidden">
+
+
+    <!-- HEADER -->
+
+    <header>
+
+      <div>
+
+        <h1>🏦 Banking Exam Tracker 2026</h1>
+
+        <p>
+          Your mission: Complete your preparation before
+          31 December 2026
+        </p>
+
+      </div>
+
+
+      <div class="user-box">
+
+        <span id="userEmail"></span>
+
+        <button
+          class="logout-btn"
+          onclick="logoutUser()"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+      <button
+        class="nav-btn active"
+        onclick="showSection('dashboard', this)"
+      >
+        Dashboard
+      </button>
+
+      <button
+        class="nav-btn"
+        onclick="showSection('tasks', this)"
+      >
+        Study Tasks
+      </button>
+
+      <button
+        class="nav-btn"
+        onclick="showSection('daily', this)"
+      >
+        Daily Goals
+      </button>
+
+      <button
+        class="nav-btn"
+        onclick="showSection('weekly', this)"
+      >
+        Weekly Goals
+      </button>
+
+      <button
+        class="nav-btn"
+        onclick="showSection('monthly', this)"
+      >
+        Monthly Goals
+      </button>
+
+    </nav>
+
+
+    <main>
+
+
+      <!-- =========================
+           DASHBOARD
+      ========================== -->
+
+      <section
+        id="dashboard"
+        class="section active"
+      >
+
+        <div class="grid">
+
+          <div class="card">
+            <h3>Total Study Tasks</h3>
+            <div
+              class="number"
+              id="totalTasks"
+            >
+              0
+            </div>
+          </div>
+
+
+          <div class="card">
+            <h3>Completed</h3>
+            <div
+              class="number"
+              id="completedTasks"
+            >
+              0
+            </div>
+          </div>
+
+
+          <div class="card">
+            <h3>Pending</h3>
+            <div
+              class="number"
+              id="pendingTasks"
+            >
+              0
+            </div>
+          </div>
+
+
+          <div class="card">
+            <h3>Carry Forward</h3>
+            <div
+              class="number"
+              id="carryTasks"
+            >
+              0
+            </div>
+          </div>
+
+
+          <div class="card">
+            <h3>Days Remaining</h3>
+            <div
+              class="number"
+              id="daysRemaining"
+            >
+              0
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="progress-box">
+
+          <h2>Overall Preparation Progress</h2>
+
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="overallProgress"
+            ></div>
+          </div>
+
+          <p
+            id="progressText"
+            class="progress-text"
+          >
+            0% Completed
+          </p>
+
+        </div>
+
+
+        <div class="progress-box">
+
+          <h2>Today's Focus</h2>
+
+          <div
+            id="todayTasks"
+            class="task-list"
+          ></div>
+
+        </div>
+
+      </section>
+
+
+      <!-- =========================
+           STUDY TASKS
+      ========================== -->
+
+      <section
+        id="tasks"
+        class="section"
+      >
+
+        <div class="form-card">
+
+          <h2>Add Study Task</h2>
+
+          <div class="form-grid">
+
+            <input
+              type="date"
+              id="taskDate"
+            >
+
+
+            <select id="taskSubject">
+
+              <option value="Reasoning">
+                Reasoning
+              </option>
+
+              <option value="Quantitative Aptitude">
+                Quantitative Aptitude
+              </option>
+
+              <option value="English Language">
+                English Language
+              </option>
+
+              <option value="General Awareness">
+                General Awareness
+              </option>
+
+              <option value="Banking Awareness">
+                Banking Awareness
+              </option>
+
+              <option value="Current Affairs">
+                Current Affairs
+              </option>
+
+              <option value="Mock Test">
+                Mock Test
+              </option>
+
+              <option value="Revision">
+                Revision
+              </option>
+
+            </select>
+
+
+            <input
+              type="text"
+              id="taskTitle"
+              placeholder="Topic / Task"
+            >
+
+
+            <select id="taskPriority">
+
+              <option value="High">
+                High Priority
+              </option>
+
+              <option
+                value="Medium"
+                selected
+              >
+                Medium Priority
+              </option>
+
+              <option value="Low">
+                Low Priority
+              </option>
+
+            </select>
+
+
+            <input
+              type="number"
+              id="taskTarget"
+              placeholder="Target (Example: 30)"
+              min="1"
+            >
+
+          </div>
+
+
+          <textarea
+            id="taskNotes"
+            placeholder="Notes (optional)"
+          ></textarea>
+
+
+          <button
+            class="btn btn-primary"
+            onclick="addTask()"
+          >
+            + Add Study Task
+          </button>
+
+        </div>
+
+
+        <h2>All Study Tasks</h2>
+
+        <br>
+
+        <div
+          id="taskList"
+          class="task-list"
+        ></div>
+
+      </section>
+
+
+      <!-- =========================
+           DAILY GOALS
+      ========================== -->
+
+      <section
+        id="daily"
+        class="section"
+      >
+
+        <div class="form-card">
+
+          <h2>Add Daily Goal</h2>
+
+          <div class="form-grid">
+
+            <input
+              type="date"
+              id="dailyDate"
+            >
+
+
+            <select id="dailySubject">
+
+              <option value="Reasoning">
+                Reasoning
+              </option>
+
+              <option value="Quantitative Aptitude">
+                Quantitative Aptitude
+              </option>
+
+              <option value="English Language">
+                English Language
+              </option>
+
+              <option value="Current Affairs">
+                Current Affairs
+              </option>
+
+              <option value="Banking Awareness">
+                Banking Awareness
+              </option>
+
+              <option value="Revision">
+                Revision
+              </option>
+
+            </select>
+
+
+            <input
+              type="text"
+              id="dailyGoal"
+              placeholder="Today's goal"
+            >
+
+
+            <input
+              type="number"
+              id="dailyHours"
+              placeholder="Study hours"
+              min="1"
+            >
+
+          </div>
+
+
+          <button
+            class="btn btn-primary"
+            onclick="addDailyGoal()"
+          >
+            + Add Daily Goal
+          </button>
+
+        </div>
+
+
+        <div
+          id="dailyGoalList"
+          class="task-list"
+        ></div>
+
+      </section>
+
+
+      <!-- =========================
+           WEEKLY GOALS
+      ========================== -->
+
+      <section
+        id="weekly"
+        class="section"
+      >
+
+        <div class="form-card">
+
+          <h2>Add Weekly Goal</h2>
+
+          <div class="form-grid">
+
+            <input
+              type="text"
+              id="weekName"
+              placeholder="Example: Week 1"
+            >
+
+
+            <input
+              type="text"
+              id="weekGoal"
+              placeholder="Weekly goal"
+            >
+
+
+            <input
+              type="number"
+              id="weekTarget"
+              placeholder="Target"
+              min="1"
+            >
+
+          </div>
+
+
+          <button
+            class="btn btn-primary"
+            onclick="addWeeklyGoal()"
+          >
+            + Add Weekly Goal
+          </button>
+
+        </div>
+
+
+        <div id="weeklyList"></div>
+
+      </section>
+
+
+      <!-- =========================
+           MONTHLY GOALS
+      ========================== -->
+
+      <section
+        id="monthly"
+        class="section"
+      >
+
+        <div class="form-card">
+
+          <h2>Add Monthly Goal</h2>
+
+          <div class="form-grid">
+
+            <select id="monthName">
+
+              <option>August 2026</option>
+
+              <option>September 2026</option>
+
+              <option>October 2026</option>
+
+              <option>November 2026</option>
+
+              <option>December 2026</option>
+
+            </select>
+
+
+            <input
+              type="text"
+              id="monthGoal"
+              placeholder="Monthly goal"
+            >
+
+
+            <input
+              type="number"
+              id="monthTarget"
+              placeholder="Target"
+              min="1"
+            >
+
+          </div>
+
+
+          <button
+            class="btn btn-primary"
+            onclick="addMonthlyGoal()"
+          >
+            + Add Monthly Goal
+          </button>
+
+        </div>
+
+
+        <div id="monthlyList"></div>
+
+      </section>
+
+
+    </main>
+
+
+    <footer>
+
+      Banking Exam 2026 • Stay Consistent •
+      Small Daily Progress = Big Results
+
+    </footer>
+
+  </div>
+
+
+  <script src="script.js"></script>
+
+</body>
+</html>
